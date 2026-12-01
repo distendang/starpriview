@@ -90,7 +90,7 @@ function openProjectModal(id=null){editingId=id;const p=id?getProjects().find(x=
 $('cancelProject').onclick=()=>{$('projectModal').classList.add('hidden')};
 $('projectForm').onsubmit=e=>{e.preventDefault();const name=$('projectName').value.trim();if(!name)return;const all=getProjects(),now=new Date().toISOString();let target;const wasEditing=!!editingId;if(wasEditing){target=all.find(x=>x.id===editingId);if(target){target.name=name;target.updated=now}}else{target={id:(window.crypto&&crypto.randomUUID)?crypto.randomUUID():String(Date.now())+'-'+Math.random().toString(36).slice(2),name,tool:'HTML Editor',work:starterHTML(name),created:now,updated:now};all.unshift(target);recordActivity('project','Project dibuat: '+name)}if(!target){toast('Project tidak ditemukan.');return}if(saveProjects(all)){$('projectModal').classList.add('hidden');renderProjects();if(!wasEditing){activeProjectId=target.id;openToolsForProject(target.id)}else toast('Nama project diperbarui.')}};
 function deleteProject(id){if(!window.confirm('Hapus project ini? Project dan kode tersimpannya akan dihapus dari browser ini.'))return;if(!saveProjects(getProjects().filter(p=>p.id!==id)))return;renderProjects();if(activeProjectId===id)activeProjectId=null;toast('Project dihapus.')}
-function openToolsForProject(id){const all=getProjects(),p=all.find(x=>x.id===id);if(!p){toast('Project tidak ditemukan di penyimpanan browser.');return}activeProjectId=id;if(!p.work)p.work=starterHTML(p.name);p.tool=p.tool||'HTML Editor';p.updated=p.updated||new Date().toISOString();if(!saveProjects(all))return;navTo('toolsPage');$('toolsPageTitle').textContent=p.name;$('toolsPageDesc').textContent='Editor HTML · perubahan tersimpan otomatis di browser ini.';$('htmlCode').value=p.work;editorUndo=[];editorRedo=[];editorLastValue=p.work;updateHistoryButtons();syncEditor();$('editor-shell').classList.remove('hidden');$('previewPage').classList.add('hidden');$('diagnostics').classList.add('hidden');$('diagnosticList').innerHTML='';$('previewDiagnosticList').textContent='Klik Run untuk memeriksa kode.';$('diagnosticCount').textContent='(belum diperiksa)';$('htmlCode').focus()}
+function openToolsForProject(id){const all=getProjects(),p=all.find(x=>x.id===id);if(!p){toast('Project tidak ditemukan di penyimpanan browser.');return}activeProjectId=id;if(!p.work)p.work=starterHTML(p.name);p.tool=p.tool||'HTML Editor';p.updated=p.updated||new Date().toISOString();if(!saveProjects(all))return;navTo('toolsPage');$('toolsPageTitle').textContent=p.name;$('toolsPageDesc').textContent='Editor HTML · perubahan tersimpan otomatis di browser ini.';$('htmlCode').value=p.work;editorUndo=[];editorRedo=[];editorLastValue=p.work;updateHistoryButtons();syncEditor();$('editor-shell').classList.remove('hidden');$('previewPage').classList.add('hidden');$('diagnostics').classList.add('hidden');$('diagnosticList').innerHTML='';$('previewDiagnosticList').textContent='Klik Run untuk memeriksa kode.';$('diagnosticCount').textContent='(belum diperiksa)';petDialogue('Project terbuka! ✨ Coba cek kodenya, lalu tekan Run untuk melihat hasilnya.', 'normal');$('htmlCode').focus()}
 $('backToProjects').onclick=()=>{saveActiveWork();$('previewPage').classList.add('hidden');document.body.style.overflow='';renderProjects();navTo('projectsPage')};
 $('backToEditor').onclick=()=>{$('previewPage').classList.add('hidden');$('editor-shell').classList.remove('hidden');$('diagnostics').classList.add('hidden');document.body.style.overflow='';$('htmlCode').focus()};
 let editorFont=13,searchMatches=[],searchIndex=0;
@@ -270,7 +270,7 @@ function buildMonitoredPreview(source){
 }
 window.addEventListener('message',function(event){
   if(!activePreviewWindow||event.source!==activePreviewWindow)return;
-  if(event.data?.type==='starpriview-preview-click'){const exp=expressionFromText(event.data.text||'');setPetExpression(exp==='normal'?'normal':exp,exp==='normal'?1100:2600);return;}
+  if(event.data?.type==='starpriview-preview-click'){const text=String(event.data.text||'').trim();const exp=expressionFromText(text);petDialogue(text?`Kamu menekan: ${text.slice(0,90)}. Aku lihat dulu ya!`:'Ada interaksi di preview. Aku ikut memantau!',exp);return;}
   if(event.data?.type!=='starpriview-preview-issue')return;
   const raw=event.data.issue||{},target=raw.target||{};
   const issue={line:sourceLineForIssue({line:raw.line,id:target.id,className:target.className,text:target.text}),text:raw.text||'Masalah terdeteksi saat interaksi.',kind:'error',explanation:raw.kind==='no-action'?'Setelah diklik, preview tidak menunjukkan perubahan DOM atau navigasi yang terdeteksi. Bisa jadi handler tidak berjalan, atau aksi memang tidak mengubah halaman.':'Preview melaporkan error saat interaksi. Buka baris terkait dan periksa handler atau script yang dipanggil.'};
@@ -279,9 +279,7 @@ window.addEventListener('message',function(event){
   renderDiagnostics(window.currentDiagnostics);
   $('diagnostics').classList.remove('hidden');
   $('previewDiagnostics').open=true;
-  $('petSpeech').textContent=raw.kind==='no-action'?'Aku mendeteksi klik yang tampaknya tidak bereaksi. Cek temuan merah di panel pemeriksaan.':'Ada error setelah interaksi. Cek temuan merah di panel pemeriksaan.';
-  $('starPet').classList.add('speaking');
-  setTimeout(()=>$('starPet').classList.remove('speaking'),5200);
+  petDialogue(raw.kind==='no-action'?'Sepertinya tombol ini belum bereaksi. Aku tandai di panel pemeriksaan—cek temuan merahnya ya.':'Ada error saat interaksi. Aku simpan temuannya di panel pemeriksaan; buka baris terkait untuk melihat sumbernya.', 'confused');
 });
 
 let previewZoom=100;function applyPreviewZoom(){const frame=$('htmlPreview'),viewport=$('previewViewport');$('previewZoomLabel').textContent=previewZoom+'%';const scale=previewZoom/100;const w=viewport.clientWidth,h=viewport.clientHeight;frame.style.width=(w/scale)+'px';frame.style.height=(h/scale)+'px';frame.style.transform=`scale(${scale})`; }$('previewZoomIn').onclick=()=>{previewZoom=Math.min(200,previewZoom+10);applyPreviewZoom()};$('previewZoomOut').onclick=()=>{previewZoom=Math.max(50,previewZoom-10);applyPreviewZoom()};window.addEventListener('resize',applyPreviewZoom);function setPreviewDevice(device){const viewport=$('previewViewport');viewport.classList.remove('device-tablet','device-phone');if(device==='tablet')viewport.classList.add('device-tablet');if(device==='phone')viewport.classList.add('device-phone');document.querySelectorAll('[data-device]').forEach(b=>b.classList.toggle('device-active',b.dataset.device===device));$('previewStage').dataset.device=device;requestAnimationFrame(applyPreviewZoom);}document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>setPreviewDevice(b.dataset.device)));$('previewButton').onclick=()=>{const code=$('htmlCode').value;window.currentDiagnostics=[];renderDiagnostics([]);$('diagnostics').classList.remove('hidden');$('previewDiagnosticList').textContent='Belum ada masalah yang terdeteksi. Coba klik elemen di preview; temuan akan muncul jika ada error atau klik tidak bereaksi.';$('diagnosticCount').textContent='(menunggu interaksi)';saveActiveWork();renderProjects();const previewWindow=window.open('about:blank','_blank');if(!previewWindow){toast('Tab preview diblokir browser. Izinkan pop-up untuk situs ini, lalu tekan Run lagi.');return}activePreviewWindow=previewWindow;window.currentDiagnostics=[];$('previewDiagnosticList').textContent='Belum ada masalah yang terdeteksi. Coba klik elemen di preview; temuan akan muncul jika ada error atau klik tidak bereaksi.';$('diagnosticCount').textContent='(menunggu interaksi)';try{previewWindow.document.open();previewWindow.document.write(buildMonitoredPreview(code));previewWindow.document.close();previewWindow.document.title=previewWindow.document.title||'HTML Preview';}catch(error){previewWindow.close();toast('Preview tidak bisa dibuka. Periksa apakah browser memblokir tab baru.')}};
@@ -308,13 +306,20 @@ $('logoutBtn').onclick=async()=>{const token=safeGet(TOKEN_KEY);if(token){try{aw
 const slideEls=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('.dot')];function showSlide(i){slideIndex=i;$('slides').style.transform=`translateX(-${i*100}%)`;dots.forEach((d,j)=>d.classList.toggle('active',j===i))}dots.forEach((d,i)=>d.onclick=()=>showSlide(i));slideEls.forEach((s,i)=>{const action=()=>{if(i===1)navTo('projectsPage');/* banner 1 stays on home; banner 3 intentionally has no action */};s.addEventListener('click',action);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}})});setInterval(()=>{if(!reduceMotion&&$('app').classList.contains('hidden')===false)showSlide((slideIndex+1)%3)},6500);
 
 
+function petDialogue(text,expression){
+ const pet=$('starPet'),speech=$('petSpeech');if(!pet||!speech)return;
+ if(expression)setPetExpression(expression,3600);
+ speech.textContent=text;pet.classList.add('speaking');clearTimeout(pet.dialogueTimer);
+ pet.dialogueTimer=setTimeout(()=>pet.classList.remove('speaking'),5200);
+}
+
 const PET_IMAGES={
  normal:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/blue_character_transparent.png',
  love:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/blue_cat_in_love_transparent.png',
  cry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/crying_blue_cat_transparent.png',
- confused:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/crying_blue_cat_transparent.png',
- cool:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/cool_blue_cat_transparent.png',
- angry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Angry%20Blue%20Cat%20Mascot%20Render.png'
+ confused:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/confused_blue_cat_transparent.png',
+ cool:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Cool%20Blue%20Cat%20Mascot%20Pointing.png',
+ angry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/fierce_blue_cat_transparent.png'
 };
 let petExpressionTimer;
 function setPetExpression(expression,duration=2600){
@@ -346,7 +351,14 @@ function cyclePetExpression(){
  $('starPet')?.classList.add('speaking');
 }
 // React to ordinary page clicks too; infer the expression from the clicked control's label.
-document.addEventListener('click',e=>{if(e.target.closest('#starPet'))return;const el=e.target.closest('button,a,[role=button],input,select,textarea,label');if(!el)return;const label=[el.innerText,el.value,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' ');const exp=expressionFromText(label);setPetExpression(exp==='normal'?'normal':exp,exp==='normal'?1000:2600);},true);
+document.addEventListener('click',e=>{
+ if(e.target.closest('#starPet'))return;
+ const el=e.target.closest('button,a,[role=button],input,select,textarea,label,[data-page]');if(!el)return;
+ const label=[el.innerText,el.value,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' ').trim();
+ const exp=expressionFromText(label);
+ const friendly=label?`Kamu memilih “${label.slice(0,70)}”. Oke, aku ikut ya!`:'Ada yang kamu klik. Aku siap bantu.';
+ petDialogue(friendly,exp);
+},true);
 (function setupPet(){
  const pet=$('starPet');if(!pet)return;
  const petImg=pet.querySelector('img');if(petImg){petImg.src=PET_IMAGES.normal;petImg.dataset.expression='normal';}
