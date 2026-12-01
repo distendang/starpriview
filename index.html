@@ -321,8 +321,9 @@ function setPetExpression(expression,duration=2600){
  const pet=$('starPet'),img=pet?.querySelector('img');if(!pet||!img)return;
  const key=PET_IMAGES[expression]?expression:'normal';
  img.src=PET_IMAGES[key];img.dataset.expression=key;
+ img.style.filter=key==='confused'?'hue-rotate(28deg) saturate(1.18) drop-shadow(0 8px 14px #0006)':'drop-shadow(0 8px 14px #0006)';
  clearTimeout(petExpressionTimer);
- if(key!=='normal')petExpressionTimer=setTimeout(()=>{img.src=PET_IMAGES.normal;img.dataset.expression='normal'},duration);
+ if(key!=='normal')petExpressionTimer=setTimeout(()=>{img.src=PET_IMAGES.normal;img.dataset.expression='normal';img.style.filter='drop-shadow(0 8px 14px #0006)'},duration);
 }
 function expressionFromText(text){
  const t=String(text||'').toLowerCase();
@@ -334,6 +335,16 @@ function expressionFromText(text){
  return 'normal';
 }
 function reactPetToText(text){const exp=expressionFromText(text);setPetExpression(exp,3200);return exp;}
+const PET_EXPRESSION_CYCLE=['normal','love','cry','confused','cool','angry'];
+let petCycleIndex=0;
+function cyclePetExpression(){
+ const key=PET_EXPRESSION_CYCLE[petCycleIndex%PET_EXPRESSION_CYCLE.length];
+ petCycleIndex++;
+ setPetExpression(key,2400);
+ const lines={normal:'Hai! Aku kembali normal.',love:'Lagi suka atau cinta! 💙',cry:'Aduh, aku sedih…',confused:'Hmm? Aku lagi bingung.',cool:'Sok keren dulu 😎',angry:'Aku lagi marah!'}; 
+ const speech=$('petSpeech');if(speech)speech.textContent=lines[key]||'';
+ $('starPet')?.classList.add('speaking');
+}
 // React to ordinary page clicks too; infer the expression from the clicked control's label.
 document.addEventListener('click',e=>{if(e.target.closest('#starPet'))return;const el=e.target.closest('button,a,[role=button],input,select,textarea,label');if(!el)return;const label=[el.innerText,el.value,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' ');const exp=expressionFromText(label);setPetExpression(exp==='normal'?'normal':exp,exp==='normal'?1000:2600);},true);
 (function setupPet(){
@@ -345,7 +356,7 @@ document.addEventListener('click',e=>{if(e.target.closest('#starPet'))return;con
  function speak(text){$('petSpeech').textContent=text;reactPetToText(text);pet.classList.add('speaking');clearTimeout(pet.speechTimer);pet.speechTimer=setTimeout(()=>pet.classList.remove('speaking'),4800)}
  pet.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:pet.getBoundingClientRect().left,top:pet.getBoundingClientRect().top};moved=false;pet.setPointerCapture(e.pointerId)});
  pet.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){const x=Math.max(0,Math.min(innerWidth-pet.offsetWidth,drag.left+dx)),y=Math.max(0,Math.min(innerHeight-pet.offsetHeight,drag.top+dy));pet.style.left=x+'px';pet.style.top=y+'px';pet.style.right='auto';pet.style.bottom='auto'}});
- pet.addEventListener('pointerup',e=>{if(!drag)return;if(moved){safeSet('starpriview_pet_position_v1',JSON.stringify({x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.top)||0}))}else{speak(messages[msgIndex++%messages.length]);setPetExpression('cool',1800)}drag=null});
+ pet.addEventListener('pointerup',e=>{if(!drag)return;if(moved){safeSet('starpriview_pet_position_v1',JSON.stringify({x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.top)||0}))}else{cyclePetExpression()}drag=null});
  pet.addEventListener('pointercancel',()=>{drag=null});
  pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speak(messages[msgIndex++%messages.length])}});
 })();
