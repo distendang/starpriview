@@ -24,7 +24,7 @@
 /* Draggable STARPRIVIEW helper pet */
 #starPet{position:fixed;z-index:140;right:18px;bottom:88px;width:76px;touch-action:none;user-select:none;cursor:grab;background:transparent!important;isolation:auto}
 #starPet:active{cursor:grabbing}
-#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;background:transparent!important;mix-blend-mode:screen;filter:drop-shadow(0 8px 14px #0006);animation:petFloat 3.6s ease-in-out infinite}
+#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;background:transparent!important;mix-blend-mode:normal;filter:drop-shadow(0 8px 14px #0006);animation:petFloat 3.6s ease-in-out infinite}
 #starPet .pet-speech{position:absolute;right:62px;bottom:48px;width:max-content;max-width:min(250px,65vw);padding:10px 13px;border:1px solid #ffffff24;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#24213d,#121d2b);color:#f5f3ff;font-size:12px;line-height:1.45;box-shadow:0 8px 25px #0007;opacity:0;transform:translateY(5px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s;pointer-events:none}
 #starPet.speaking .pet-speech{opacity:1;transform:translateY(0) scale(1)}
 #starPet:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:20px}
@@ -309,11 +309,11 @@ const slideEls=[...document.querySelectorAll('.slide')],dots=[...document.queryS
 
 
 const PET_IMAGES={
- normal:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/ae97c1cd-d8ee-4748-9694-892eb50fc629.png',
- love:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%20Love.png',
- cry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%203D.png',
- confused:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%203D.png',
- cool:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Cool%20Blue%20Cat%20with%20Finger-Gun%20Pose.png',
+ normal:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/blue_character_transparent.png',
+ love:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/blue_cat_in_love_transparent.png',
+ cry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/crying_blue_cat_transparent.png',
+ confused:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/crying_blue_cat_transparent.png',
+ cool:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/cool_blue_cat_transparent.png',
  angry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Angry%20Blue%20Cat%20Mascot%20Render.png'
 };
 let petExpressionTimer;
