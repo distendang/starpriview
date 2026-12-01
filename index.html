@@ -22,9 +22,9 @@
 .slide[data-slide="0"] img{animation:bannerPhotoFloat 9s ease-in-out infinite;transform-origin:center}@keyframes bannerPhotoFloat{0%,100%{transform:scale(1)}50%{transform:scale(1.018)}}@media(prefers-reduced-motion:reduce){.slide[data-slide="0"] img,.brand-mark img,.welcome-logo{animation:none}}.welcome-logo{display:block;width:64px;height:64px;object-fit:contain;margin:0 auto 10px;filter:drop-shadow(0 6px 16px #9270ff55);animation:logoFloat 4s ease-in-out infinite}.brand-mark{overflow:hidden;background:linear-gradient(135deg,#8e78ff,#3bd9f5);padding:4px}.brand-mark img{display:block;width:100%;height:100%;object-fit:contain;border-radius:9px;animation:logoFloat 4s ease-in-out infinite;filter:drop-shadow(0 3px 8px #0005)}@keyframes logoFloat{0%,100%{transform:translateY(0) rotate(0)}50%{transform:translateY(-2px) rotate(-2deg)}}.activity-bento{display:grid;grid-template-columns:minmax(180px,.75fr) minmax(0,1.25fr);gap:10px;margin:0 0 20px;padding:10px 12px;border-radius:15px;background:linear-gradient(115deg,#151a29,#0b1019);border:1px solid #ffffff15;box-shadow:0 8px 24px #0002}.bento-summary{display:flex;flex-direction:column;justify-content:center;gap:6px;min-width:0}.bento-label{font-size:9px;letter-spacing:1.2px}.bento-summary strong{display:block;font-size:20px;line-height:1.2;margin-top:2px}.bento-mini-stats{display:flex;flex-wrap:wrap;gap:5px 12px;color:var(--muted);font-size:10px}.bento-mini-stats b{color:#e8e5ff}.bento-chart-wrap{grid-column:auto;padding:8px 10px;border:1px solid #ffffff10;border-radius:11px;background:#090e18}.chart-title{font-size:11px}.chart-title span{font-size:10px}#activityChart{height:62px;margin-top:3px}.chart-legend{display:none}#activityChart text{font-size:9px}@media(max-width:600px){.activity-bento{grid-template-columns:1fr;gap:8px;padding:10px}.bento-summary{gap:5px}.bento-chart-wrap{grid-column:auto}.bento-mini-stats{justify-content:space-between}}
 
 /* Draggable STARPRIVIEW helper pet */
-#starPet{position:fixed;z-index:140;right:18px;bottom:88px;width:76px;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 8px 20px #0007)}
+#starPet{position:fixed;z-index:140;right:18px;bottom:88px;width:76px;touch-action:none;user-select:none;cursor:grab;background:transparent!important;isolation:auto}
 #starPet:active{cursor:grabbing}
-#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;mix-blend-mode:screen;animation:petFloat 3.6s ease-in-out infinite}
+#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;background:transparent!important;mix-blend-mode:screen;filter:drop-shadow(0 8px 14px #0006);animation:petFloat 3.6s ease-in-out infinite}
 #starPet .pet-speech{position:absolute;right:62px;bottom:48px;width:max-content;max-width:min(250px,65vw);padding:10px 13px;border:1px solid #ffffff24;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#24213d,#121d2b);color:#f5f3ff;font-size:12px;line-height:1.45;box-shadow:0 8px 25px #0007;opacity:0;transform:translateY(5px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s;pointer-events:none}
 #starPet.speaking .pet-speech{opacity:1;transform:translateY(0) scale(1)}
 #starPet:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:20px}
@@ -270,7 +270,7 @@ function buildMonitoredPreview(source){
 }
 window.addEventListener('message',function(event){
   if(!activePreviewWindow||event.source!==activePreviewWindow)return;
-  if(event.data?.type==='starpriview-preview-click'){setPetExpression('cool',900);return;}
+  if(event.data?.type==='starpriview-preview-click'){const exp=expressionFromText(event.data.text||'');setPetExpression(exp==='normal'?'normal':exp,exp==='normal'?1100:2600);return;}
   if(event.data?.type!=='starpriview-preview-issue')return;
   const raw=event.data.issue||{},target=raw.target||{};
   const issue={line:sourceLineForIssue({line:raw.line,id:target.id,className:target.className,text:target.text}),text:raw.text||'Masalah terdeteksi saat interaksi.',kind:'error',explanation:raw.kind==='no-action'?'Setelah diklik, preview tidak menunjukkan perubahan DOM atau navigasi yang terdeteksi. Bisa jadi handler tidak berjalan, atau aksi memang tidak mengubah halaman.':'Preview melaporkan error saat interaksi. Buka baris terkait dan periksa handler atau script yang dipanggil.'};
@@ -334,6 +334,8 @@ function expressionFromText(text){
  return 'normal';
 }
 function reactPetToText(text){const exp=expressionFromText(text);setPetExpression(exp,3200);return exp;}
+// React to ordinary page clicks too; infer the expression from the clicked control's label.
+document.addEventListener('click',e=>{if(e.target.closest('#starPet'))return;const el=e.target.closest('button,a,[role=button],input,select,textarea,label');if(!el)return;const label=[el.innerText,el.value,el.getAttribute('aria-label'),el.title].filter(Boolean).join(' ');const exp=expressionFromText(label);setPetExpression(exp==='normal'?'normal':exp,exp==='normal'?1000:2600);},true);
 (function setupPet(){
  const pet=$('starPet');if(!pet)return;
  const petImg=pet.querySelector('img');if(petImg){petImg.src=PET_IMAGES.normal;petImg.dataset.expression='normal';}
