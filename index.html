@@ -246,7 +246,7 @@ function sourceLineForIssue(issue){
 function buildMonitoredPreview(source){
   const monitor = `<script>
 (function(){
-  var changes=0,lastClick=0;
+  var changes=0,clickSequence=0;
   function send(issue){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'starpriview-preview-issue',issue:issue},'*')}catch(e){}}
   function describe(el){return {tag:(el.tagName||'element').toLowerCase(),id:el.id||'',className:typeof el.className==='string'?el.className:'',text:(el.innerText||el.value||el.getAttribute('aria-label')||'').trim().slice(0,90)}}
   function mark(){changes++}
@@ -259,9 +259,9 @@ function buildMonitoredPreview(source){
     var el=e.target&&e.target.closest?e.target.closest('button,a,input,select,textarea,[role="button"],[onclick]'):e.target;
     if(!el)return;
     if(el.disabled||el.getAttribute('aria-disabled')==='true')return;
-    var before=changes,href=location.href,info=describe(el),stamp=++lastClick;
+    var before=changes,href=location.href,info=describe(el),stamp=++clickSequence;
+    try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'starpriview-preview-click',text:info.text||info.tag},'*')}catch(e){}
     setTimeout(function(){
-      if(stamp!==lastClick)return;
       if(changes!==before||location.href!==href)return;
       if(info.tag==='a'&&el.href&&el.href!==location.href)return;
       send({kind:'no-action',text:'Klik pada '+(info.text||'<'+info.tag+'>')+' tidak menghasilkan perubahan yang terdeteksi.',target:info,line:1});
@@ -273,7 +273,9 @@ function buildMonitoredPreview(source){
   return head.test(source)?source.replace(head,m=>m+monitor):monitor+source;
 }
 window.addEventListener('message',function(event){
-  if(!activePreviewWindow||event.source!==activePreviewWindow||event.data?.type!=='starpriview-preview-issue')return;
+  if(!activePreviewWindow||event.source!==activePreviewWindow)return;
+  if(event.data?.type==='starpriview-preview-click'){setPetExpression('normal',1100);return;}
+  if(event.data?.type!=='starpriview-preview-issue')return;
   const raw=event.data.issue||{},target=raw.target||{};
   const issue={line:sourceLineForIssue({line:raw.line,id:target.id,className:target.className,text:target.text}),text:raw.text||'Masalah terdeteksi saat interaksi.',kind:'error',explanation:raw.kind==='no-action'?'Setelah diklik, preview tidak menunjukkan perubahan DOM atau navigasi yang terdeteksi. Bisa jadi handler tidak berjalan, atau aksi memang tidak mengubah halaman.':'Preview melaporkan error saat interaksi. Buka baris terkait dan periksa handler atau script yang dipanggil.'};
   window.currentDiagnostics=window.currentDiagnostics||[];
@@ -302,19 +304,47 @@ function ideaReply(q){
   if(/(buat|bikin|contoh|ide|website|web|html|css|javascript|js)/.test(t))return 'Aku belum terhubung ke AI untuk membuat kode bebas. Kalau kamu jelaskan hasil yang ingin dibuat, aku bisa bantu dari fitur editor yang tersedia: rapikan kode, cari teks, jalankan preview, dan baca temuan struktur tag. Untuk pembuatan kode otomatis perlu integrasi AI lewat backend, bukan API key yang ditaruh di HTML publik.';
   return 'Chat ini belum memakai model AI, jadi aku tidak mau memberi jawaban seolah-olah memahami semua pertanyaan. Aku bisa membantu memeriksa struktur tag HTML dari editor, atau menjelaskan tombol Simpan, Rapikan, Undo/Redo, dan Run.';
 }
-$('ideaChatForm').addEventListener('submit',e=>{e.preventDefault();const q=$('ideaInput').value.trim();if(!q)return;addChatBubble(q,'user');$('ideaInput').value='';setTimeout(()=>addChatBubble(ideaReply(q),'ai'),280)});
+$('ideaChatForm').addEventListener('submit',e=>{e.preventDefault();const q=$('ideaInput').value.trim();if(!q)return;addChatBubble(q,'user');reactPetToText(q);$('ideaInput').value='';setTimeout(()=>{const reply=ideaReply(q);addChatBubble(reply,'ai');reactPetToText(reply)},280)});
 function setAccountPhoto(src){if(src){safeSet('star_project_avatar_v1',src);$('accountPhotoPreview').src=src;$('accountPhotoPreview').classList.remove('hidden');$('accountAvatarFallback').classList.add('hidden');$('profileInitial').innerHTML='';const img=document.createElement('img');img.src=src;img.alt='';$('profileInitial').append(img)}else{safeRemove('star_project_avatar_v1');$('accountPhotoPreview').classList.add('hidden');$('accountAvatarFallback').classList.remove('hidden');$('profileInitial').textContent=(userName(currentUser)[0]||'S').toUpperCase()} }function loadAccountPhoto(){const src=safeGet('star_project_avatar_v1');if(src)setAccountPhoto(src)}$('accountPhotoFile').addEventListener('change',()=>{const f=$('accountPhotoFile').files?.[0];if(!f)return;if(!f.type.startsWith('image/')){toast('Pilih file gambar.');return}if(f.size>5*1024*1024){toast('Ukuran foto maksimal 5 MB.');return}const reader=new FileReader();reader.onload=()=>{const im=new Image();im.onload=()=>{const canvas=document.createElement('canvas'),max=480,scale=Math.min(1,max/Math.max(im.width,im.height));canvas.width=Math.round(im.width*scale);canvas.height=Math.round(im.height*scale);canvas.getContext('2d').drawImage(im,0,0,canvas.width,canvas.height);try{setAccountPhoto(canvas.toDataURL('image/jpeg',.82));toast('Foto profil diperbarui.')}catch(e){toast('Foto terlalu besar untuk penyimpanan browser.')}};im.src=String(reader.result)};reader.readAsDataURL(f)});$('removeAccountPhoto').onclick=()=>setAccountPhoto('');$('accountTrigger').onclick=()=>{$('accountError').textContent='';$('accountDisplayName').value=userName(currentUser);$('accountNewPassword').value='';$('accountName').textContent=userName(currentUser);$('accountEmail').textContent=currentUser?.email||'—';$('accountProjectCount').textContent=String(getProjects().length);loadAccountPhoto();$('accountModal').classList.remove('hidden')};$('closeAccount').onclick=()=>{$('accountModal').classList.add('hidden')};$('accountModal').addEventListener('click',e=>{if(e.target===$('accountModal'))$('accountModal').classList.add('hidden')});$('accountForm').addEventListener('submit',async e=>{e.preventDefault();const name=$('accountDisplayName').value.trim(),pw=$('accountNewPassword').value.trim();if(name.length<2){$('accountError').textContent='Nama minimal 2 karakter.';return}try{if(pw){if(pw.length<6)throw new Error('Password minimal 6 karakter.');const token=safeGet(TOKEN_KEY);const r=await fetch(SB_URL+'/auth/v1/user',{method:'PUT',headers:{apikey:SB_KEY,Authorization:'Bearer '+token,'Content-Type':'application/json'},body:JSON.stringify({password:pw,data:{...currentUser.user_metadata,display_name:name}})});const d=await r.json().catch(()=>({}));if(!r.ok)throw new Error(d.message||d.msg||'Password tidak berhasil diubah.');currentUser=d}safeSet(PROFILE_KEY,name);currentUser.user_metadata={...(currentUser.user_metadata||{}),display_name:name};showApp(currentUser);$('accountModal').classList.add('hidden');toast(pw?'Profil dan password diperbarui.':'Nama tampilan diperbarui.')}catch(err){$('accountError').textContent=err.message||'Tidak bisa menyimpan perubahan.'}});
 $('renameProfile').onclick=()=>{const next=prompt('Nama tampilan baru:',userName(currentUser));if(!next||next.trim().length<2)return;safeSet(PROFILE_KEY,next.trim());showApp(currentUser);toast('Nama tampilan diperbarui.')};$('toggleMotion').onclick=()=>{reduceMotion=!reduceMotion;$('toggleMotion').textContent=reduceMotion?'Aktifkan animasi banner':'Matikan animasi banner';toast(reduceMotion?'Animasi banner dimatikan.':'Animasi banner diaktifkan.')};
 const audio=$('bgMusic');audio.loop=true;audio.addEventListener('ended',()=>{if(musicOn){audio.currentTime=0;audio.play().catch(()=>{})}});function setMusic(on){musicOn=on;if(on){audio.volume=.35;audio.play().then(()=>{$('musicToggle').textContent='Musik: nyala'}).catch(()=>{musicOn=false;$('musicToggle').textContent='Musik: mati';toast('Musik tidak bisa diputar. Coba tekan lagi atau cek koneksi.');})}else{audio.pause();$('musicToggle').textContent='Musik: mati'}}$('musicToggle').onclick=()=>setMusic(!musicOn);$('continueBtn').onclick=()=>{$('welcomeModal').classList.add('hidden');setMusic(true)};
 $('logoutBtn').onclick=async()=>{const token=safeGet(TOKEN_KEY);if(token){try{await authRequest('logout',{},token)}catch(e){}}safeRemove(TOKEN_KEY);safeRemove(REFRESH_KEY);currentUser=null;$('app').classList.add('hidden');$('authPage').classList.remove('hidden');$('authForm').reset();setAuthMode('login');navTo('homePage');toast('Kamu sudah keluar.')};
 const slideEls=[...document.querySelectorAll('.slide')],dots=[...document.querySelectorAll('.dot')];function showSlide(i){slideIndex=i;$('slides').style.transform=`translateX(-${i*100}%)`;dots.forEach((d,j)=>d.classList.toggle('active',j===i))}dots.forEach((d,i)=>d.onclick=()=>showSlide(i));slideEls.forEach((s,i)=>{const action=()=>{if(i===1)navTo('projectsPage');/* banner 1 stays on home; banner 3 intentionally has no action */};s.addEventListener('click',action);s.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();action()}})});setInterval(()=>{if(!reduceMotion&&$('app').classList.contains('hidden')===false)showSlide((slideIndex+1)%3)},6500);
 
+
+const PET_IMAGES={
+ normal:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/ae97c1cd-d8ee-4748-9694-892eb50fc629.png',
+ love:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%20Love.png',
+ cry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%203D.png',
+ confused:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Crying%20Blue%20Cat%20in%203D.png',
+ cool:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Cool%20Blue%20Cat%20with%20Finger-Gun%20Pose.png',
+ angry:'https://xnlrmcpkekvphvdnldnf.supabase.co/storage/v1/object/public/products/Angry%20Blue%20Cat%20Mascot%20Render.png'
+};
+let petExpressionTimer;
+function setPetExpression(expression,duration=2600){
+ const pet=$('starPet'),img=pet?.querySelector('img');if(!pet||!img)return;
+ const key=PET_IMAGES[expression]?expression:'normal';
+ img.src=PET_IMAGES[key];img.dataset.expression=key;
+ clearTimeout(petExpressionTimer);
+ if(key!=='normal')petExpressionTimer=setTimeout(()=>{img.src=PET_IMAGES.normal;img.dataset.expression='normal'},duration);
+}
+function expressionFromText(text){
+ const t=String(text||'').toLowerCase();
+ if(/(marah|kesal|benci|emosi|geram|angry)/.test(t))return 'angry';
+ if(/(cinta|sayang|suka|love|❤️|😍|🥰)/.test(t))return 'love';
+ if(/(nangis|menangis|sedih|cry|😭|😢)/.test(t))return 'cry';
+ if(/(bingung|pertanyaan|tanya|kenapa|mengapa|apa itu|how|why|what|confus|🤔|❓|\?)/.test(t))return 'confused';
+ if(/(keren|sok keren|mantap|cool|😎)/.test(t))return 'cool';
+ return 'normal';
+}
+function reactPetToText(text){const exp=expressionFromText(text);setPetExpression(exp,3200);return exp;}
 (function setupPet(){
  const pet=$('starPet');if(!pet)return;
+ const petImg=pet.querySelector('img');if(petImg){petImg.src=PET_IMAGES.normal;petImg.dataset.expression='normal';}
  const saved=safeGet('starpriview_pet_position_v1');if(saved){try{const p=JSON.parse(saved);pet.style.left=p.x+'px';pet.style.top=p.y+'px';pet.style.right='auto';pet.style.bottom='auto'}catch(e){}}
  const messages=['Coba klik tombol di preview. Kalau ada error, aku tandai di panel pemeriksaan.','Seret aku ke tempat yang tidak menutupi editor.','Kalau tombol tidak bereaksi, klik sekali lalu tunggu sebentar untuk melihat hasil pemeriksaan.'];
  let msgIndex=0,drag=null,moved=false;
- function speak(text){$('petSpeech').textContent=text;pet.classList.add('speaking');clearTimeout(pet.speechTimer);pet.speechTimer=setTimeout(()=>pet.classList.remove('speaking'),4800)}
+ function speak(text){$('petSpeech').textContent=text;reactPetToText(text);pet.classList.add('speaking');clearTimeout(pet.speechTimer);pet.speechTimer=setTimeout(()=>pet.classList.remove('speaking'),4800)}
  pet.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:pet.getBoundingClientRect().left,top:pet.getBoundingClientRect().top};moved=false;pet.setPointerCapture(e.pointerId)});
  pet.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){const x=Math.max(0,Math.min(innerWidth-pet.offsetWidth,drag.left+dx)),y=Math.max(0,Math.min(innerHeight-pet.offsetHeight,drag.top+dy));pet.style.left=x+'px';pet.style.top=y+'px';pet.style.right='auto';pet.style.bottom='auto'}});
  pet.addEventListener('pointerup',e=>{if(!drag)return;if(moved){safeSet('starpriview_pet_position_v1',JSON.stringify({x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.top)||0}))}else{speak(messages[msgIndex++%messages.length])}drag=null});
