@@ -24,7 +24,7 @@
 /* Draggable STARPRIVIEW helper pet */
 #starPet{position:fixed;z-index:140;right:18px;bottom:88px;width:76px;touch-action:none;user-select:none;cursor:grab;filter:drop-shadow(0 8px 20px #0007)}
 #starPet:active{cursor:grabbing}
-#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;animation:petFloat 3.6s ease-in-out infinite}
+#starPet img{display:block;width:76px;height:76px;object-fit:contain;pointer-events:none;mix-blend-mode:screen;animation:petFloat 3.6s ease-in-out infinite}
 #starPet .pet-speech{position:absolute;right:62px;bottom:48px;width:max-content;max-width:min(250px,65vw);padding:10px 13px;border:1px solid #ffffff24;border-radius:14px 14px 4px 14px;background:linear-gradient(135deg,#24213d,#121d2b);color:#f5f3ff;font-size:12px;line-height:1.45;box-shadow:0 8px 25px #0007;opacity:0;transform:translateY(5px) scale(.96);transform-origin:bottom right;transition:opacity .18s,transform .18s;pointer-events:none}
 #starPet.speaking .pet-speech{opacity:1;transform:translateY(0) scale(1)}
 #starPet:focus-visible{outline:2px solid var(--cyan);outline-offset:4px;border-radius:20px}
@@ -246,26 +246,22 @@ function sourceLineForIssue(issue){
 function buildMonitoredPreview(source){
   const monitor = `<script>
 (function(){
-  var changes=0,clickSequence=0;
+  var mutationVersion=0,clickSequence=0;
   function send(issue){try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'starpriview-preview-issue',issue:issue},'*')}catch(e){}}
   function describe(el){return {tag:(el.tagName||'element').toLowerCase(),id:el.id||'',className:typeof el.className==='string'?el.className:'',text:(el.innerText||el.value||el.getAttribute('aria-label')||'').trim().slice(0,90)}}
-  function mark(){changes++}
-  try{new MutationObserver(function(list){if(list.length)changes++}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true})}catch(e){}
-  window.addEventListener('error',function(e){mark();send({kind:'error',text:'JavaScript error: '+(e.message||'Kesalahan script'),line:e.lineno||1,detail:e.filename||''})});
-  window.addEventListener('unhandledrejection',function(e){mark();var r=e.reason;send({kind:'error',text:'Promise gagal: '+(r&&r.message||String(r||'unknown error')),line:1})});
-  ['alert','confirm','prompt'].forEach(function(name){var original=window[name];window[name]=function(){mark();return original.apply(window,arguments)}});
-  document.addEventListener('submit',function(){mark()},true);
+  try{new MutationObserver(function(list){if(list.length)mutationVersion++}).observe(document,{subtree:true,childList:true,attributes:true,characterData:true})}catch(e){}
+  window.addEventListener('error',function(e){send({kind:'error',text:'JavaScript error: '+(e.message||'Kesalahan script'),line:e.lineno||1,detail:e.filename||''})});
+  window.addEventListener('unhandledrejection',function(e){var r=e.reason;send({kind:'error',text:'Promise gagal: '+(r&&r.message||String(r||'unknown error')),line:1})});
   document.addEventListener('click',function(e){
     var el=e.target&&e.target.closest?e.target.closest('button,a,input,select,textarea,[role="button"],[onclick]'):e.target;
-    if(!el)return;
-    if(el.disabled||el.getAttribute('aria-disabled')==='true')return;
-    var before=changes,href=location.href,info=describe(el),stamp=++clickSequence;
-    try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'starpriview-preview-click',text:info.text||info.tag},'*')}catch(e){}
+    if(!el||el.disabled||el.getAttribute('aria-disabled')==='true')return;
+    var baseline=mutationVersion,href=location.href,info=describe(el),stamp=++clickSequence;
+    try{if(window.opener&&!window.opener.closed)window.opener.postMessage({type:'starpriview-preview-click',clickId:stamp,text:info.text||info.tag},'*')}catch(e){}
     setTimeout(function(){
-      if(changes!==before||location.href!==href)return;
-      if(info.tag==='a'&&el.href&&el.href!==location.href)return;
-      send({kind:'no-action',text:'Klik pada '+(info.text||'<'+info.tag+'>')+' tidak menghasilkan perubahan yang terdeteksi.',target:info,line:1});
-    },1100);
+      if(mutationVersion!==baseline||location.href!==href)return;
+      if(info.tag==='a'&&el.href&&el.href!==href)return;
+      send({kind:'no-action',clickId:stamp,text:'Klik pada '+(info.text||'<'+info.tag+'>')+' tidak menghasilkan perubahan yang terdeteksi.',target:info,line:1});
+    },1250);
   },true);
 })();
 <\/script>`;
@@ -274,7 +270,7 @@ function buildMonitoredPreview(source){
 }
 window.addEventListener('message',function(event){
   if(!activePreviewWindow||event.source!==activePreviewWindow)return;
-  if(event.data?.type==='starpriview-preview-click'){setPetExpression('normal',1100);return;}
+  if(event.data?.type==='starpriview-preview-click'){setPetExpression('cool',900);return;}
   if(event.data?.type!=='starpriview-preview-issue')return;
   const raw=event.data.issue||{},target=raw.target||{};
   const issue={line:sourceLineForIssue({line:raw.line,id:target.id,className:target.className,text:target.text}),text:raw.text||'Masalah terdeteksi saat interaksi.',kind:'error',explanation:raw.kind==='no-action'?'Setelah diklik, preview tidak menunjukkan perubahan DOM atau navigasi yang terdeteksi. Bisa jadi handler tidak berjalan, atau aksi memang tidak mengubah halaman.':'Preview melaporkan error saat interaksi. Buka baris terkait dan periksa handler atau script yang dipanggil.'};
@@ -289,7 +285,7 @@ window.addEventListener('message',function(event){
 });
 
 let previewZoom=100;function applyPreviewZoom(){const frame=$('htmlPreview'),viewport=$('previewViewport');$('previewZoomLabel').textContent=previewZoom+'%';const scale=previewZoom/100;const w=viewport.clientWidth,h=viewport.clientHeight;frame.style.width=(w/scale)+'px';frame.style.height=(h/scale)+'px';frame.style.transform=`scale(${scale})`; }$('previewZoomIn').onclick=()=>{previewZoom=Math.min(200,previewZoom+10);applyPreviewZoom()};$('previewZoomOut').onclick=()=>{previewZoom=Math.max(50,previewZoom-10);applyPreviewZoom()};window.addEventListener('resize',applyPreviewZoom);function setPreviewDevice(device){const viewport=$('previewViewport');viewport.classList.remove('device-tablet','device-phone');if(device==='tablet')viewport.classList.add('device-tablet');if(device==='phone')viewport.classList.add('device-phone');document.querySelectorAll('[data-device]').forEach(b=>b.classList.toggle('device-active',b.dataset.device===device));$('previewStage').dataset.device=device;requestAnimationFrame(applyPreviewZoom);}document.querySelectorAll('[data-device]').forEach(b=>b.addEventListener('click',()=>setPreviewDevice(b.dataset.device)));$('previewButton').onclick=()=>{const code=$('htmlCode').value;window.currentDiagnostics=[];renderDiagnostics([]);$('diagnostics').classList.remove('hidden');$('previewDiagnosticList').textContent='Belum ada masalah yang terdeteksi. Coba klik elemen di preview; temuan akan muncul jika ada error atau klik tidak bereaksi.';$('diagnosticCount').textContent='(menunggu interaksi)';saveActiveWork();renderProjects();const previewWindow=window.open('about:blank','_blank');if(!previewWindow){toast('Tab preview diblokir browser. Izinkan pop-up untuk situs ini, lalu tekan Run lagi.');return}activePreviewWindow=previewWindow;window.currentDiagnostics=[];$('previewDiagnosticList').textContent='Belum ada masalah yang terdeteksi. Coba klik elemen di preview; temuan akan muncul jika ada error atau klik tidak bereaksi.';$('diagnosticCount').textContent='(menunggu interaksi)';try{previewWindow.document.open();previewWindow.document.write(buildMonitoredPreview(code));previewWindow.document.close();previewWindow.document.title=previewWindow.document.title||'HTML Preview';}catch(error){previewWindow.close();toast('Preview tidak bisa dibuka. Periksa apakah browser memblokir tab baru.')}};
-function addChatBubble(text,who='ai'){const b=document.createElement('div');b.className='chat-bubble'+(who==='user'?' user':'');b.textContent=text;$('ideaChatLog').append(b);$('ideaChatLog').scrollTop=$('ideaChatLog').scrollHeight}
+function addChatBubble(text,who='ai'){const b=document.createElement('div');b.className='chat-bubble'+(who==='user'?' user':'');b.textContent=text;$('ideaChatLog').append(b);$('ideaChatLog').scrollTop=$('ideaChatLog').scrollHeight;if(typeof reactPetToText==='function')reactPetToText(text)}
 function ideaReply(q){
   const t=q.toLowerCase(),code=$('htmlCode')?.value||'';
   if(/(error|eror|masalah|salah|bug|diagnos|cek kode|periksa)/.test(t)){
@@ -347,7 +343,7 @@ function reactPetToText(text){const exp=expressionFromText(text);setPetExpressio
  function speak(text){$('petSpeech').textContent=text;reactPetToText(text);pet.classList.add('speaking');clearTimeout(pet.speechTimer);pet.speechTimer=setTimeout(()=>pet.classList.remove('speaking'),4800)}
  pet.addEventListener('pointerdown',e=>{drag={id:e.pointerId,x:e.clientX,y:e.clientY,left:pet.getBoundingClientRect().left,top:pet.getBoundingClientRect().top};moved=false;pet.setPointerCapture(e.pointerId)});
  pet.addEventListener('pointermove',e=>{if(!drag||drag.id!==e.pointerId)return;const dx=e.clientX-drag.x,dy=e.clientY-drag.y;if(Math.abs(dx)+Math.abs(dy)>5)moved=true;if(moved){const x=Math.max(0,Math.min(innerWidth-pet.offsetWidth,drag.left+dx)),y=Math.max(0,Math.min(innerHeight-pet.offsetHeight,drag.top+dy));pet.style.left=x+'px';pet.style.top=y+'px';pet.style.right='auto';pet.style.bottom='auto'}});
- pet.addEventListener('pointerup',e=>{if(!drag)return;if(moved){safeSet('starpriview_pet_position_v1',JSON.stringify({x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.top)||0}))}else{speak(messages[msgIndex++%messages.length])}drag=null});
+ pet.addEventListener('pointerup',e=>{if(!drag)return;if(moved){safeSet('starpriview_pet_position_v1',JSON.stringify({x:parseFloat(pet.style.left)||0,y:parseFloat(pet.style.top)||0}))}else{speak(messages[msgIndex++%messages.length]);setPetExpression('cool',1800)}drag=null});
  pet.addEventListener('pointercancel',()=>{drag=null});
  pet.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();speak(messages[msgIndex++%messages.length])}});
 })();
