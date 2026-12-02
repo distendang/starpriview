@@ -53,6 +53,23 @@
 
 
 .action-game-panel{margin-top:18px;padding:22px;border:1px solid #ffffff20;border-radius:22px;background:linear-gradient(145deg,#171d2b,#0d121d)}.action-game-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.action-game-stage{margin:22px 0;min-height:180px;display:grid;place-items:center;text-align:center}.arrow-pad{display:grid;grid-template-columns:repeat(3,66px);gap:8px;justify-content:center}.arrow-pad button,.memory-tile,.builder-piece{border:1px solid #ffffff26;background:#222c40;color:#fff;border-radius:12px;padding:14px;font-size:20px;cursor:pointer}.arrow-pad button{min-height:58px}.action-game-controls{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}.action-game-panel input{max-width:100%;padding:14px;border-radius:12px;border:1px solid #ffffff2a;background:#0b101a;color:#fff}.memory-grid{display:grid;grid-template-columns:repeat(4,minmax(48px,75px));gap:8px;justify-content:center}.memory-tile{min-height:66px;font-size:25px}.memory-tile.matched{background:#14533d;border-color:#37d99a}.builder-pieces{display:flex;gap:8px;flex-wrap:wrap;justify-content:center}.builder-piece{font-size:14px}.builder-piece.selected{outline:2px solid #a99aff}.pixel-target,.pixel-preview{width:100px;height:100px;border-radius:18px;border:2px solid #ffffff2a;margin:10px auto}.action-result{font-size:24px;font-weight:800;color:#c9baff}.action-game-panel .muted{color:var(--muted)}
+
+/* Polished quiz/game presentation and clearer book progress */
+.game-grid{grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:18px}
+.game-card{position:relative;overflow:hidden;min-height:220px;text-align:left;border:1px solid #30394f;border-radius:22px;background:linear-gradient(145deg,#171e31 0%,#10131f 72%);padding:24px;box-shadow:0 14px 34px #0003;transition:transform .18s,border-color .18s,box-shadow .18s}
+.game-card:hover,.game-card:focus-visible{transform:translateY(-4px);border-color:#9180ff;box-shadow:0 18px 42px #6254d933;outline:none}
+.game-card>span{display:grid;place-items:center;width:54px;height:54px;border-radius:17px;background:linear-gradient(135deg,#7b61ff,#32c9e6);font-size:28px;margin-bottom:18px}
+.game-card h3{font-size:20px;margin:0 0 9px}.game-card p{color:#aeb8ce;line-height:1.55;min-height:48px}.game-card b{display:inline-flex;margin-top:12px;color:#b7aaff;font-size:13px}
+.game-play,.action-game-panel{border:1px solid #343b53;border-radius:26px;background:radial-gradient(ellipse at 80% 0%,#3a2b7044,transparent 45%),linear-gradient(145deg,#171d2d,#0c1019);padding:clamp(18px,4vw,34px);box-shadow:0 24px 60px #0005}
+.game-play-head,.action-game-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:24px}
+#gameScore,#actionGameStatus{border:1px solid #4d437e;background:#292344;color:#d9d0ff;border-radius:999px;padding:9px 14px;font-weight:800}
+.game-question{font-size:clamp(22px,3vw,34px);font-weight:800;line-height:1.3;padding:clamp(22px,4vw,38px);border-radius:22px;background:linear-gradient(130deg,#292449,#182d40);border:1px solid #514a83;margin-bottom:18px;min-height:130px;display:flex;align-items:center}
+.game-answers{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.game-answers button{min-height:66px;text-align:left;padding:16px 18px;border-radius:16px;border:1px solid #39445d;background:#151b29;color:#f3f4ff;font-weight:700;transition:transform .15s,border-color .15s,background .15s}
+.game-answers button:not(:disabled):hover{transform:translateY(-2px);border-color:#9585ff;background:#24213c}
+.game-answers button:disabled{opacity:1;cursor:default}
+.game-feedback{margin:18px 0;color:#cbd3e6;line-height:1.65}.scoreboard{border:1px solid #514a83;border-radius:22px;padding:24px;background:linear-gradient(135deg,#292449,#152c3a)}.scoreboard strong{font-size:clamp(32px,6vw,54px);display:block;color:#fff}.scoreboard span{color:#b7aaff;font-weight:800}.review-item{border-bottom:1px solid #30394f;padding:14px 0}.review-item p,.review-item small{color:#c0c9dc}.action-game-stage{min-height:250px;border-radius:22px;background:linear-gradient(135deg,#171e31,#10131e);border:1px solid #30394f;padding:24px;text-align:center;display:grid;place-items:center}.action-game-controls{display:flex;justify-content:center;gap:12px;flex-wrap:wrap;margin-top:18px}.action-game-message{min-height:28px;text-align:center}.memory-grid{max-width:520px;margin:18px auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.memory-tile{aspect-ratio:1;border:1px solid #55517b;border-radius:15px;background:linear-gradient(135deg,#6c56d8,#278cae);font-size:clamp(22px,4vw,34px);font-weight:800;color:#fff}.memory-tile.matched{background:#176b56;border-color:#45d8a6}.builder-pieces{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:52px;margin:14px}.builder-piece{border:1px solid #55517b;background:#25223b;color:#fff;border-radius:12px;padding:12px 16px;font-family:monospace}.pixel-target,.pixel-preview{width:120px;height:120px;margin:12px auto;border:2px solid #ffffff66;box-shadow:0 12px 24px #0004}.action-game-stage input[type=range]{display:block;width:min(340px,75vw);margin:10px auto 20px}.book-meta{color:#b8acff;font-weight:700}
+@media(max-width:620px){.game-answers{grid-template-columns:1fr}.game-card{min-height:190px}.game-question{min-height:100px}.memory-grid{gap:7px}}
 </style>
 </head>
 <body>
@@ -528,6 +545,38 @@ const lessonBooks={
 };
 let activeLessonLevel='beginner',activeBook=null,activeBookPage=0;
 function getLessonProgress(){try{return JSON.parse(safeGet('starpriview_lesson_progress_v1')||'{}')}catch(e){return {}}}
+// Each book is expanded to a 1,000-page learning path: core explanations followed by varied guided practice.
+const practicePrompts=[
+ ['Kenali tujuan konsep','Jelaskan dengan kata-katamu sendiri kapan konsep ini paling tepat digunakan.'],
+ ['Baca dan prediksi kode','Sebelum menjalankan kode, tulis hasil yang kamu perkirakan lalu cocokkan dengan perilaku browser.'],
+ ['Temukan kesalahan','Periksa contoh, temukan satu masalah, lalu jelaskan mengapa masalah itu terjadi.'],
+ ['Perbaiki contoh','Ubah contoh agar memenuhi kebutuhan baru tanpa menghapus fungsi yang sudah benar.'],
+ ['Bangun dari nol','Buat contoh kecil dari awal dan pastikan setiap bagian memiliki alasan yang jelas.'],
+ ['Bandingkan pilihan','Bandingkan dua cara menyelesaikan tugas dan pilih yang lebih mudah dipahami serta dirawat.'],
+ ['Terapkan ke proyek','Gunakan konsep ini pada kartu profil, daftar produk, formulir, atau halaman sederhana.'],
+ ['Uji aksesibilitas','Periksa apakah hasil tetap dapat dipahami dengan keyboard, label yang jelas, dan struktur yang masuk akal.'],
+ ['Latihan mandiri','Selesaikan tantangan tanpa melihat contoh terlebih dahulu, lalu bandingkan hasilnya.'],
+ ['Review dan refleksi','Ringkas tiga hal yang dipelajari dan satu kesalahan yang sekarang bisa kamu hindari.']
+];
+function expandBookTo1000(book){
+ if(book.pages.length>=1000)return;
+ const core=book.pages.slice();
+ const topics=core.map(p=>p.title.replace(/^Apa itu /i,'').replace(/[?]/g,''));
+ const codeExamples=core.map(p=>p.code).filter(Boolean);
+ const descriptions=core.map(p=>p.body);
+ const out=core.slice();
+ for(let n=core.length;n<1000;n++){
+  const unit=n-core.length,topicIndex=unit%Math.max(1,topics.length),topic=topics[topicIndex]||book.title;
+  const prompt=practicePrompts[Math.floor(unit/practicePrompts.length)%practicePrompts.length];
+  const cycle=Math.floor(unit/practicePrompts.length)+1;
+  const example=codeExamples[topicIndex%Math.max(1,codeExamples.length)]||'<!-- Tulis contohmu di sini -->';
+  const explanation=descriptions[topicIndex%Math.max(1,descriptions.length)]||book.desc;
+  out.push({title:`${prompt[0]}: ${topic} · Latihan ${String(cycle).padStart(3,'0')}`,body:`${prompt[1]}\n\nFokus konsep: ${topic}. Ingat kembali: ${explanation}\n\nTantangan halaman ${n+1}: buat satu contoh baru dengan isi atau kebutuhan yang berbeda. Setelah selesai, jelaskan apa yang berubah dan mengapa hasilnya benar.`,code:example});
+ }
+ book.pages=out;
+}
+Object.values(lessonBooks).flat().forEach(expandBookTo1000);
+
 function renderBooks(){
  const grid=$('bookGrid'),q=($('lessonSearch').value||'').trim().toLowerCase(),books=lessonBooks[activeLessonLevel]||[];
  grid.innerHTML='';
@@ -542,7 +591,8 @@ function renderBooks(){
 }
 function openBook(id){activeBook=Object.values(lessonBooks).flat().find(b=>b.id===id);if(!activeBook)return;activeBookPage=Math.min((getLessonProgress()[id]||1)-1,activeBook.pages.length-1);if(activeBookPage<0)activeBookPage=0;$('bookReader').classList.remove('hidden');$('bookGrid').classList.add('hidden');$('learnTools').classList.add('hidden');$('learnLevels').classList.add('hidden');renderBookPage();$('bookReader').scrollIntoView({behavior:'smooth',block:'start'});}
 function renderBookPage(){if(!activeBook)return;const page=activeBook.pages[activeBookPage];$('bookLevelLabel').textContent=activeLessonLevel.toUpperCase();$('bookKicker').textContent=`${activeBook.icon} MODUL · HALAMAN ${activeBookPage+1}`;$('bookTitle').textContent=page.title;$('bookBody').textContent=page.body;$('bookCode').textContent=page.code;$('bookPageCount').textContent=`Halaman ${activeBookPage+1} dari ${activeBook.pages.length}`;$('bookPrev').disabled=activeBookPage===0;$('bookNext').textContent=activeBookPage===activeBook.pages.length-1?'Tandai selesai ✓':'Selanjutnya →';}
-function closeBookView(){$('bookReader').classList.add('hidden');$('bookGrid').classList.remove('hidden');$('learnTools').classList.remove('hidden');$('learnLevels').classList.remove('hidden');// Five hands-on games: reaction, typing, memory, sequencing, and visual CSS matching.
+function closeBookView(){$('bookReader').classList.add('hidden');$('bookGrid').classList.remove('hidden');$('learnTools').classList.remove('hidden');$('learnLevels').classList.remove('hidden');}
+// Five hands-on games: reaction, typing, memory, sequencing, and visual CSS matching.
 const actionPanel=$('actionGamePanel'),actionStage=$('actionGameStage'),actionControls=$('actionGameControls'),actionStatus=$('actionGameStatus'),actionMessage=$('actionGameMessage');
 let actionTimer=null,actionState={};
 function stopActionTimer(){if(actionTimer){clearInterval(actionTimer);actionTimer=null}}
@@ -561,7 +611,7 @@ function actionStartTypeNext(){const phrases=['let skor = 0;','<section class="h
 document.querySelectorAll('[data-action-game]').forEach(b=>b.onclick=()=>actionStart(b.dataset.actionGame));
 $('exitActionGame').onclick=()=>{stopActionTimer();actionPanel.classList.add('hidden');$('gameGrid').classList.remove('hidden')};
 
-renderBooks();}
+renderBooks();
 $('learnLevels').querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{activeLessonLevel=b.dataset.level;$('learnLevels').querySelectorAll('[data-level]').forEach(x=>x.classList.toggle('active',x===b));closeBookView();renderBooks();});
 $('lessonSearch').addEventListener('input',renderBooks);$('closeBook').onclick=closeBookView;
 $('bookPrev').onclick=()=>{if(activeBookPage>0){activeBookPage--;renderBookPage();}};
@@ -586,7 +636,7 @@ const gameSets={
 };
 let activeGame='',gameIndex=0,gameScore=0,gameRound=[],gameAnswered=false;
 function shuffle(list){const a=list.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
-function startGame(key){activeGame=key;gameIndex=0;gameScore=0;gameRound=shuffle(gameSets[key]||[]).slice(0,10);gameAnswered=false;$('gameGrid').classList.add('hidden');$('gamePlay').classList.remove('hidden');$('gameScore').textContent='0 poin';$('gameFeedback').textContent='';$('nextGameQuestion').textContent='Periksa jawaban →';renderGameQuestion();}
+function startGame(key){activeGame=key;gameIndex=0;gameScore=0;gameRound=shuffle(gameSets[key]||[]).slice(0,Math.min(10,(gameSets[key]||[]).length));gameAnswered=false;$('gameGrid').classList.add('hidden');$('gamePlay').classList.remove('hidden');$('gameScore').textContent='0 poin';$('gameFeedback').textContent='';$('nextGameQuestion').textContent='Periksa jawaban →';renderGameQuestion();}
 function renderGameQuestion(){if(gameIndex>=gameRound.length){const pct=Math.round(gameScore/gameRound.length*100);$('gameQuestion').textContent=pct>=80?'🎉 Luar biasa!':pct>=50?'✨ Terus latihan!':'🌱 Setiap soal bikin makin paham!';$('gameAnswers').innerHTML='';$('gameFeedback').innerHTML=`<div class="scoreboard"><strong>${gameScore} / ${gameRound.length}</strong><span>${pct}% benar</span><p>${pct>=80?'Keren, pemahamanmu kuat.':pct>=50?'Kamu sudah menguasai sebagian materi.':'Coba baca pembahasan lalu main lagi.'}</p><button type="button" class="secondary" id="reviewGame">Lihat pembahasan</button></div>`;$('nextGameQuestion').textContent='Main lagi ↻';$('gameScore').textContent='Hasil akhir';$('reviewGame').onclick=()=>showGameReview();return;}const q=gameRound[gameIndex];gameAnswered=false;$('gameQuestion').textContent=`SOAL ${gameIndex+1} / ${gameRound.length} · ${q[0]}`;$('gameAnswers').innerHTML='';$('gameFeedback').textContent='';$('nextGameQuestion').textContent='Periksa jawaban →';const options=shuffle(q[1].map((text,index)=>({text,correct:index===q[2]})));options.forEach((option)=>{const b=document.createElement('button');b.type='button';b.textContent=option.text;b.onclick=()=>{if(gameAnswered)return;gameAnswered=true;const ok=option.correct;if(ok)gameScore++;$('gameScore').textContent=`${gameScore} poin`;$('gameFeedback').textContent=(ok?'✓ Tepat! ':'Belum tepat. ')+q[3];[...$('gameAnswers').children].forEach((x,j)=>{x.disabled=true;if(options[j].correct)x.style.borderColor='#37d99a';else if(options[j]===option)x.style.borderColor='#ff647c'});};$('gameAnswers').append(b);});}
 function showGameReview(){const wrap=$('gameFeedback');wrap.innerHTML='<h3>Review jawaban</h3>'+gameRound.map((q,i)=>`<div class="review-item"><b>${i+1}. ${q[0]}</b><p>Jawaban: ${q[1][q[2]]}</p><small>${q[3]}</small></div>`).join('');}
 $('gameGrid').querySelectorAll('[data-game]').forEach(b=>b.onclick=()=>startGame(b.dataset.game));
