@@ -130,6 +130,21 @@ body.large-learning-text .book-content{font-size:21px!important}body.large-learn
 }
 @media(max-width:360px){.game-grid{grid-template-columns:1fr!important}}
 
+/* Mobile game layout + high-contrast lesson tip fix */
+#gameGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+#gameGrid .game-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:170px;padding:16px;border-radius:16px;background:linear-gradient(145deg,#1a2942,#101827);border:1px solid #3d4c68;color:#f7f9ff}
+#gameGrid .game-card[hidden]{display:none!important}
+#gameGrid .game-card h3{font-size:16px;margin:9px 0 5px}
+#gameGrid .game-card p{font-size:12px;line-height:1.45;min-height:0;margin:0 0 10px;color:#d0daec}
+#gameGrid .game-card b{margin-top:auto;color:#c8bbff}
+.game-genre-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
+.game-genre-btn{padding:10px 16px;border:1px solid #465574;border-radius:999px;background:#182236;color:#eef3ff;font-weight:750}
+.game-genre-btn.active{background:#24519a;border-color:#8db4ff;color:#fff}
+.lesson-tip{background:linear-gradient(135deg,#202b43,#141d30)!important;color:#f4f7ff!important}
+@media(max-width:760px){#gameGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#gameGrid .game-card{min-height:150px;padding:12px}#gameGrid .game-card>span{font-size:24px}#gameGrid .game-card h3{font-size:14px;margin:7px 0 4px}#gameGrid .game-card p{font-size:11px}#gameGrid .game-card b{font-size:11px}}
+@media(max-width:360px){#gameGrid{grid-template-columns:1fr}}
+
+#deviceStrip{display:none!important}
 </style>
 </head>
 <body>
@@ -226,7 +241,7 @@ function starterHTML(name){const safe=String(name||'Project').replace(/[<>]/g,''
  cards.forEach(card=>{card.hidden=false;card.style.display='';if(!card.dataset.starBound){card.dataset.starBound='1';card.addEventListener('click',()=>{const key=card.dataset.game||card.dataset.actionGame;if(typeof showGamePicker==='function')showGamePicker(key);});}});
  document.querySelectorAll('[data-genre-filter]').forEach(btn=>{if(btn.dataset.starFilterBound)return;btn.dataset.starFilterBound='1';btn.addEventListener('click',()=>{const g=btn.dataset.genreFilter;document.querySelectorAll('[data-genre-filter]').forEach(b=>b.classList.toggle('active',b===btn));cards.forEach(card=>card.hidden=g!=='all'&&card.dataset.genre!==g);});});
 })();
-</script>
+<\\/script>
 </body>
 </html>`}
 function saveActiveWork(){if(!activeProjectId)return;const all=getProjects();const p=all.find(x=>x.id===activeProjectId);if(!p)return;p.work=$('htmlCode').value;p.updated=new Date().toISOString();saveProjects(all)}
@@ -768,19 +783,3 @@ syncEditor();
 (async()=>{let token=safeGet(TOKEN_KEY);if(!token)return;try{let user;try{user=await getUser(token)}catch(expired){const refresh=safeGet(REFRESH_KEY);if(!refresh)throw expired;const renewed=await authRequest('token?grant_type=refresh_token',{refresh_token:refresh});if(!saveSession(renewed))throw new Error('Sesi tidak bisa disimpan');token=renewed.access_token;user=renewed.user||await getUser(token)}showApp(user,true)}catch(e){safeRemove(TOKEN_KEY);safeRemove(REFRESH_KEY)}})();
 </script>
 </body></html>
-
-/* Mobile game layout + high-contrast lesson tip fix */
-#gameGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
-#gameGrid .game-card{display:flex;flex-direction:column;align-items:flex-start;min-width:0;min-height:170px;padding:16px;border-radius:16px;background:linear-gradient(145deg,#1a2942,#101827);border:1px solid #3d4c68;color:#f7f9ff}
-#gameGrid .game-card[hidden]{display:none!important}
-#gameGrid .game-card h3{font-size:16px;margin:9px 0 5px}
-#gameGrid .game-card p{font-size:12px;line-height:1.45;min-height:0;margin:0 0 10px;color:#d0daec}
-#gameGrid .game-card b{margin-top:auto;color:#c8bbff}
-.game-genre-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0 22px}
-.game-genre-btn{padding:10px 16px;border:1px solid #465574;border-radius:999px;background:#182236;color:#eef3ff;font-weight:750}
-.game-genre-btn.active{background:#24519a;border-color:#8db4ff;color:#fff}
-.lesson-tip{background:linear-gradient(135deg,#202b43,#141d30)!important;color:#f4f7ff!important}
-@media(max-width:760px){#gameGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}#gameGrid .game-card{min-height:150px;padding:12px}#gameGrid .game-card>span{font-size:24px}#gameGrid .game-card h3{font-size:14px;margin:7px 0 4px}#gameGrid .game-card p{font-size:11px}#gameGrid .game-card b{font-size:11px}}
-@media(max-width:360px){#gameGrid{grid-template-columns:1fr}}
-
-#deviceStrip{display:none!important}
